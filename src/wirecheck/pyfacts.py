@@ -56,12 +56,12 @@ def _stand_in(kind: str, noun: str) -> str:
     """Pattern for words such as "dummy values" where they say that the code fakes something.
 
     The same words are normal in statistics, SQL and forms ("split the sample data"), so they only count when they
-    are the whole comment, when the code returns or uses them, or when they are there "for now".
+    are the whole comment, when the code returns or uses them, or when they are there "for now" or "for testing".
     """
     return (
-        rf"(?:^\W*{kind} {noun}(?={_LINE_END})"
+        rf"(?:^\W*(?:just |some |for now,? )?{kind} {noun}(?={_LINE_END})"
         rf"|\b(?:return(?:s|ing)?|us(?:e|es|ing)|hard-?coded) (?:a |some )?{kind} {noun}\b"
-        rf"|\b{kind} {noun} (?:for now|until)\b)"
+        rf"|\b{kind} {noun} (?:for (?:now|testing|demo\w*)|until)\b)"
     )
 
 
@@ -84,7 +84,8 @@ _GIVE_UP_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             r"\b(?:this is (?:just |only )?a|as a|temporary|stub|dummy) place-?holder\b"
             r"|\bplace-?holder (?:implementation|logic|code|function|method|data|response|for now|until)\b"
             # "Placeholder shown in the search box" describes a feature, "Placeholder: ..." or "Placeholder for ..." a gap
-            rf"|^\W*place-?holder(?:{_LINE_END}|\s*[:;,.(\u2013\u2014-]|\s+for\b(?! the| user)|\s+to be\b)"
+            rf"|^\W*place-?holder(?:{_LINE_END}|\s*[:;,.(\u2013\u2014-]|\s+for\b(?! the| user)|\s+to be\b"
+            r"|\s+(?:that|which) (?:always |just |only )?returns?\b)"
             r"|" + _stand_in("place-?holder", "values?"),
             re.IGNORECASE,
         ),
