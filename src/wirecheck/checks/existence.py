@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import os
 import sys
 from collections.abc import Iterator
 
@@ -99,9 +100,15 @@ def _candidate_paths(ctx: CheckContext, dotted: str) -> list[str]:
     return out
 
 
+def _same_case(ctx: CheckContext, rel: str) -> bool:
+    """Windows and macOS find `app/users.py` for `app/Users.py`; Python does not import it."""
+    path = ctx.index.root / rel
+    return ctx.index.staged_tree is not None or path.name in os.listdir(path.parent)
+
+
 def _on_disk(ctx: CheckContext, dotted: str) -> bool:
     """The module has a file, though perhaps one we do not read: Cython, a lone stub, or an excluded file."""
-    return any(ctx.index.has_file(p) for p in _candidate_paths(ctx, dotted))
+    return any(ctx.index.has_file(p) and _same_case(ctx, p) for p in _candidate_paths(ctx, dotted))
 
 
 def files_for_module(ctx: CheckContext, dotted: str) -> list[str]:

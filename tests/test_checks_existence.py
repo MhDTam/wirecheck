@@ -94,6 +94,13 @@ def test_wc101_missing_module_next_to_a_cython_one(repo, code):
     assert "slow" in f.message
 
 
+def test_wc101_module_name_in_the_wrong_case(repo):
+    # Windows and macOS open app/users.py for app/Users.py, but Python does not import it
+    repo.write({"app/api.py": "from app import Users\n\nUsers.find(1)\n"})
+    (f,) = findings_for(repo.check(), "WC101")
+    assert "Users" in f.message
+
+
 def test_wc101_silent_for_real_names_try_imports_and_old_lines(repo):
     repo.write(
         {
